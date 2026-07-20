@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>네온 로또 시뮬레이터 | Neon Lotto Simulator</title>
+  <meta name="description" content="가상 머니로 로또를 구매하고 실시간으로 당첨 결과와 누적 수익률을 확인하는 세련된 네온 테마의 로또 시뮬레이터입니다.">
+  
+  <!-- Google Fonts: Outfit & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <i class="fa-solid fa-ticket-simple neon-icon"></i>
+        <h1 class="gradient-text">NEON LOTTO</h1>
+      </div>
+      <p class="subtitle">가상 머니로 즐기는 박진감 넘치는 로또 당첨 시뮬레이터</p>
+    </header>
+
+    <!-- Top Status Bar (Money Management) -->
+    <section class="status-bar-card" aria-label="가상 자산 정보">
+      <div class="balance-info">
+        <span class="label"><i class="fa-solid fa-wallet"></i> 보유 가상 머니</span>
+        <span class="value" id="balance-display">₩ 10,000</span>
+      </div>
+      <div class="balance-actions">
+        <button id="btn-charge" class="btn btn-secondary">
+          <i class="fa-solid fa-circle-plus"></i> ₩ 10,000 충전
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="main-grid">
+      <!-- Left Panel: Buy / Prepare -->
+      <section class="panel-card" aria-labelledby="buy-panel-title">
+        <h2 id="buy-panel-title" class="panel-title"><i class="fa-solid fa-pen-to-square"></i> 번호 선택 & 구매</h2>
+        
+        <!-- Selection Board -->
+        <div class="selection-board-wrapper">
+          <div class="selection-header">
+            <span class="selection-count">선택된 번호: <strong id="selected-count-display">0</strong> / 6</span>
+            <div class="quick-actions">
+              <button id="btn-auto-select" class="btn btn-small btn-outline">자동 선택</button>
+              <button id="btn-clear-selection" class="btn btn-small btn-danger-outline">초기화</button>
+            </div>
+          </div>
+          
+          <!-- Number Grid (1-45) -->
+          <div class="number-grid" id="number-grid-board">
+            <!-- JavaScript will render 1 to 45 buttons here -->
+          </div>
+          
+          <button id="btn-add-slot" class="btn btn-primary btn-full" disabled>
+            <i class="fa-solid fa-cart-plus"></i> 슬롯에 게임 추가 (₩1,000)
+          </button>
+        </div>
+
+        <!-- Purchase Slots (Max 5) -->
+        <div class="slots-container">
+          <div class="slots-header">
+            <h3><i class="fa-solid fa-list-check"></i> 구매 대기 슬롯 (<span id="slot-count-display">0</span>/5)</h3>
+            <button id="btn-clear-slots" class="btn btn-text-danger" disabled>전체 삭제</button>
+          </div>
+          
+          <div class="slots-list" id="slots-list-wrapper">
+            <div class="empty-slots-msg" id="empty-slots-message">
+              <i class="fa-solid fa-receipt"></i>
+              <p>번호를 선택하여 슬롯에 추가하거나,<br>아래 퀵 자동 구매를 이용해 주세요.</p>
+            </div>
+            <!-- Slots will be rendered here dynamically -->
+          </div>
+
+          <!-- Quick Auto Purchase -->
+          <div class="quick-buy-area">
+            <button id="btn-quick-auto-5" class="btn btn-secondary-outline">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> 5게임 자동 추가
+            </button>
+          </div>
+
+          <!-- Purchase Action Button -->
+          <button id="btn-play-draw" class="btn btn-accent btn-full btn-large" disabled>
+            <i class="fa-solid fa-play"></i> 로또 구매 및 추첨하기
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Panel: Draw & Statistics -->
+      <section class="panel-card" aria-labelledby="draw-panel-title">
+        <h2 id="draw-panel-title" class="panel-title"><i class="fa-solid fa-circle-nodes"></i> 당첨 추첨 & 통계</h2>
+
+        <!-- Lottery Machine Display -->
+        <div class="machine-container">
+          <div class="machine-glass">
+            <div class="machine-mix-balls" id="machine-balls-container">
+              <!-- Animated background balls will bounce here during draw -->
+            </div>
+            <div class="machine-status-text" id="machine-status-label">추첨 대기 중</div>
+          </div>
+          
+          <!-- Draw Result Balls Area -->
+          <div class="draw-result-area">
+            <div class="balls-row">
+              <div class="ball-slot-wrapper">
+                <div class="ball-slot" id="slot-0"></div>
+                <span class="slot-label">1</span>
+              </div>
+              <div class="ball-slot-wrapper">
+                <div class="ball-slot" id="slot-1"></div>
+                <span class="slot-label">2</span>
+              </div>
+              <div class="ball-slot-wrapper">
+                <div class="ball-slot" id="slot-2"></div>
+                <span class="slot-label">3</span>
+              </div>
+              <div class="ball-slot-wrapper">
+                <div class="ball-slot" id="slot-3"></div>
+                <span class="slot-label">4</span>
+              </div>
+              <div class="ball-slot-wrapper">
+                <div class="ball-slot" id="slot-4"></div>
+                <span class="slot-label">5</span>
+              </div>
+              <div class="ball-slot-wrapper">
+                <div class="ball-slot" id="slot-5"></div>
+                <span class="slot-label">6</span>
+              </div>
+              
+              <!-- Divider for Bonus -->
+              <div class="bonus-plus"><i class="fa-solid fa-plus"></i></div>
+
+              <div class="ball-slot-wrapper bonus-slot-wrapper">
+                <div class="ball-slot bonus" id="slot-bonus"></div>
+                <span class="slot-label">보너스</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROI & Financial Statistics -->
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">총 구매 금액</span>
+            <span class="stat-val" id="stat-total-spent">₩ 0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">총 당첨 금액</span>
+            <span class="stat-val positive" id="stat-total-won">₩ 0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">누적 수익률 (ROI)</span>
+            <span class="stat-val" id="stat-roi">0%</span>
+          </div>
+        </div>
+
+        <!-- Rank Stats Table -->
+        <div class="rank-stats-card">
+          <h3><i class="fa-solid fa-chart-bar"></i> 등수별 당첨 통계</h3>
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>등수</th>
+                <th>조건</th>
+                <th>상금</th>
+                <th>당첨 횟수</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="rank-badge rank-1">1등</span></td>
+                <td>번호 6개 일치</td>
+                <td class="prize-amt">₩ 2,000,000,000</td>
+                <td id="count-rank-1" class="count-val">0회</td>
+              </tr>
+              <tr>
+                <td><span class="rank-badge rank-2">2등</span></td>
+                <td>번호 5개 + 보너스 일치</td>
+                <td class="prize-amt">₩ 60,000,000</td>
+                <td id="count-rank-2" class="count-val">0회</td>
+              </tr>
+              <tr>
+                <td><span class="rank-badge rank-3">3등</span></td>
+                <td>번호 5개 일치</td>
+                <td class="prize-amt">₩ 1,500,000</td>
+                <td id="count-rank-3" class="count-val">0회</td>
+              </tr>
+              <tr>
+                <td><span class="rank-badge rank-4">4등</span></td>
+                <td>번호 4개 일치</td>
+                <td class="prize-amt">₩ 50,000</td>
+                <td id="count-rank-4" class="count-val">0회</td>
+              </tr>
+              <tr>
+                <td><span class="rank-badge rank-5">5등</span></td>
+                <td>번호 3개 일치</td>
+                <td class="prize-amt">₩ 5,000</td>
+                <td id="count-rank-5" class="count-val">0회</td>
+              </tr>
+              <tr class="table-fail-row">
+                <td><span class="rank-badge rank-fail">낙첨</span></td>
+                <td>번호 2개 이하 일치</td>
+                <td class="prize-amt">₩ 0</td>
+                <td id="count-rank-fail" class="count-val">0회</td>
+              </tr>
+            </tbody>
+          </table>
+          <button id="btn-reset-stats" class="btn btn-danger-outline btn-full btn-margin-top">
+            <i class="fa-solid fa-rotate-left"></i> 통계 및 기록 초기화
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Detailed Purchase History Accordion (Optional / Future expansion block) -->
+    <footer class="app-footer-info">
+      <p>&copy; 2026 Neon Lotto Simulator. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <!-- Notification Popup for Big Wins -->
+  <div class="win-modal-overlay" id="win-modal">
+    <div class="win-modal-content">
+      <div class="modal-glow"></div>
+      <i class="fa-solid fa-crown modal-crown"></i>
+      <h2 id="modal-title">축하합니다!</h2>
+      <p class="modal-desc" id="modal-desc">1등에 당첨되었습니다!</p>
+      <div class="modal-prize" id="modal-prize">₩ 2,000,000,000</div>
+      <button id="btn-modal-close" class="btn btn-accent">확인</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
